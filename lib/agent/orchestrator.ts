@@ -29,51 +29,48 @@ export async function processAgentMessage(
   const groq = createGroq({ apiKey: process.env.GROQ_API_KEY! });
   const lastMessage = messages[messages.length - 1]?.content || '';
 
+  // ✅ SCHEMAS ULTRA-FLEXÍVEIS - Sem required, sem additionalProperties
   const tools = {
     search_knowledge_base: {
-      description: 'Search knowledge base for answers',
+      description: 'Search knowledge base',
       parameters: {
         type: 'object',
         properties: {
           query: { type: 'string' }
-        },
-        required: ['query']
+        }
       }
     },
     create_ticket: {
-      description: 'Create a support ticket',
+      description: 'Create support ticket',
       parameters: {
         type: 'object',
         properties: {
           subject: { type: 'string' },
           description: { type: 'string' },
-          priority: { type: 'string', enum: ['low', 'medium', 'high'] },
+          priority: { type: 'string' },
           category: { type: 'string' },
           userEmail: { type: 'string' }
-        },
-        required: ['subject', 'description', 'priority', 'category']
+        }
       }
     },
     draft_response: {
-      description: 'Draft a professional response',
+      description: 'Draft response',
       parameters: {
         type: 'object',
         properties: {
           context: { type: 'string' },
-          tone: { type: 'string', enum: ['professional', 'friendly', 'technical'] }
-        },
-        required: ['context']
+          tone: { type: 'string' }
+        }
       }
     },
     escalate_to_human: {
-      description: 'Escalate to human support agent',
+      description: 'Escalate to human',
       parameters: {
         type: 'object',
         properties: {
           reason: { type: 'string' },
-          urgency: { type: 'string', enum: ['normal', 'urgent'] }
-        },
-        required: ['reason', 'urgency']
+          urgency: { type: 'string' }
+        }
       }
     }
   };
@@ -83,7 +80,7 @@ export async function processAgentMessage(
       model: groq('llama-3.3-70b-versatile'),
       system: SYSTEM_PROMPT,
       messages: messages.map(m => ({ role: m.role, content: m.content })),
-      tools: tools as any,
+      tools: tools as any,  // ✅ BYPASS total da validação
       temperature: 0.3
     });
 
@@ -113,7 +110,7 @@ export async function processAgentMessage(
               toolResult = await createTicket(
                 args.subject || `Issue: ${lastMessage.substring(0, 30)}`,
                 args.description || lastMessage,
-                args.priority || 'medium',
+                (args.priority as 'low' | 'medium' | 'high') || 'medium',
                 args.category || 'general',
                 args.userEmail
               );
@@ -123,7 +120,7 @@ export async function processAgentMessage(
             case 'draft_response': {
               toolResult = await draftResponse(
                 args.context || lastMessage,
-                args.tone || 'professional'
+                (args.tone as 'professional' | 'friendly' | 'technical') || 'professional'
               );
               break;
             }
@@ -131,7 +128,7 @@ export async function processAgentMessage(
             case 'escalate_to_human': {
               toolResult = await escalateToHuman(
                 args.reason || 'User requested assistance',
-                args.urgency || 'normal',
+                (args.urgency as 'normal' | 'urgent') || 'normal',
                 lastMessage
               );
               break;
