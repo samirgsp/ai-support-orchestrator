@@ -29,7 +29,7 @@ export async function processAgentMessage(
   const groq = createGroq({ apiKey: process.env.GROQ_API_KEY! });
   const lastMessage = messages[messages.length - 1]?.content || '';
 
-  // ✅ SCHEMAS ULTRA-FLEXÍVEIS - Sem required, sem additionalProperties
+  // ✅ SCHEMAS DEFINIDOS CORRETAMENTE
   const tools = {
     search_knowledge_base: {
       description: 'Search knowledge base',
@@ -37,7 +37,8 @@ export async function processAgentMessage(
         type: 'object',
         properties: {
           query: { type: 'string' }
-        }
+        },
+        additionalProperties: false
       }
     },
     create_ticket: {
@@ -50,7 +51,8 @@ export async function processAgentMessage(
           priority: { type: 'string' },
           category: { type: 'string' },
           userEmail: { type: 'string' }
-        }
+        },
+        additionalProperties: false
       }
     },
     draft_response: {
@@ -60,7 +62,8 @@ export async function processAgentMessage(
         properties: {
           context: { type: 'string' },
           tone: { type: 'string' }
-        }
+        },
+        additionalProperties: false
       }
     },
     escalate_to_human: {
@@ -70,7 +73,8 @@ export async function processAgentMessage(
         properties: {
           reason: { type: 'string' },
           urgency: { type: 'string' }
-        }
+        },
+        additionalProperties: false
       }
     }
   };
